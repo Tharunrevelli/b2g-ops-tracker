@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B2G Tender &amp; Election Ops Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>B2G Tender &amp; Election Ops Tracker</h1>
+      <p class="subtitle">Simple prototype for Bid Management (L1/QCBS, GeM/CPPP) &amp; Live Webcasting SLA Monitoring &middot; <span class="badge-demo">Sample Data</span></p>
+    </div>
+    <button id="btnReset" class="btn btn-outline">Reset Sample Data</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="bids">1. B2G Bid Tracker</button>
+    <button class="tab" data-tab="qcbs">2. L1 &amp; QCBS Calculator</button>
+    <button class="tab" data-tab="ops">3. Election Ops Monitor</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: B2G BID TRACKER -->
+    <section id="tab-bids" class="panel active">
+      <div class="kpi-grid">
+        <div class="kpi"><span>Total Active Bids</span><strong id="kpiTotalBids">0</strong></div>
+        <div class="kpi"><span>Pipeline Value (&#8377;L)</span><strong id="kpiPipeline">0</strong></div>
+        <div class="kpi"><span>Avg. Margin (%)</span><strong id="kpiAvgMargin">0%</strong></div>
+        <div class="kpi"><span>Compliance Ready</span><strong id="kpiCompliant">0 / 0</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Add Tender / Bid</h2>
+        </div>
+        <form id="bidForm" class="form-grid">
+          <input id="bidTitle" placeholder="Tender Name (e.g., District CCTV)" required />
+          <select id="bidPortal">
+            <option value="GeM">GeM</option>
+            <option value="CPPP">CPPP</option>
+            <option value="State Portal">State Portal</option>
+          </select>
+          <select id="bidModel">
+            <option value="L1">L1</option>
+            <option value="QCBS">QCBS</option>
+          </select>
+          <input id="bidValue" type="number" step="0.1" min="0.1" placeholder="Bid Value (&#8377; Lakh)" required />
+          <input id="bidCost" type="number" step="0.1" min="0.1" placeholder="Est. Cost (&#8377; Lakh)" required />
+          <select id="bidStatus">
+            <option value="Draft">Draft</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Under Eval">Under Eval</option>
+            <option value="Won">Won</option>
+          </select>
+          <label class="check-label"><input id="bidCompliance" type="checkbox" /> GFR/CVC Checklist Done</label>
+          <button type="submit" class="btn btn-primary">+ Add Bid</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Tender Pipeline</h2>
+          <div class="actions">
+            <input id="bidSearch" class="search" placeholder="Search tender or portal..." />
+            <button id="exportBids" class="btn btn-outline">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tender Name</th>
+                <th>Portal</th>
+                <th>Model</th>
+                <th>Value (&#8377;L)</th>
+                <th>Cost (&#8377;L)</th>
+                <th>Margin</th>
+                <th>GFR/CVC</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="bidsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: L1 & QCBS CALCULATOR -->
+    <section id="tab-qcbs" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Bid Evaluation Helper (L1 vs. QCBS)</h2>
+          <div class="actions">
+            <label>Tech Weight (%): <input id="techWeight" type="number" min="10" max="90" value="70" style="width:65px" /></label>
+            <button id="calcQcbs" class="btn btn-primary">Calculate Winner</button>
+          </div>
+        </div>
+        <p class="hint">Formula: Combined Score = (Tech Score &times; Tech Weight) + ((Lowest Price &divide; Vendor Price) &times; 100 &times; Financial Weight).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bidder</th>
+                <th>Technical Score (0&ndash;100)</th>
+                <th>Financial Quote (&#8377; Lakh)</th>
+                <th>Financial Score</th>
+                <th>QCBS Combined Score</th>
+                <th>Rank</th>
+              </tr>
+            </thead>
+            <tbody id="qcbsBody">
+              <tr>
+                <td><input class="q-name" value="SNR Edatas" /></td>
+                <td><input class="q-tech" type="number" min="0" max="100" value="88" /></td>
+                <td><input class="q-price" type="number" min="1" step="0.1" value="52.0" /></td>
+                <td class="q-fscore">-</td>
+                <td class="q-cscore">-</td>
+                <td class="q-rank">-</td>
+              </tr>
+              <tr>
+                <td><input class="q-name" value="Vendor B" /></td>
+                <td><input class="q-tech" type="number" min="0" max="100" value="74" /></td>
+                <td><input class="q-price" type="number" min="1" step="0.1" value="48.5" /></td>
+                <td class="q-fscore">-</td>
+                <td class="q-cscore">-</td>
+                <td class="q-rank">-</td>
+              </tr>
+              <tr>
+                <td><input class="q-name" value="Vendor C" /></td>
+                <td><input class="q-tech" type="number" min="0" max="100" value="81" /></td>
+                <td><input class="q-price" type="number" min="1" step="0.1" value="55.0" /></td>
+                <td class="q-fscore">-</td>
+                <td class="q-cscore">-</td>
+                <td class="q-rank">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="qcbsSummary" class="summary-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ELECTION OPS MONITOR -->
+    <section id="tab-ops" class="panel">
+      <div class="kpi-grid">
+        <div class="kpi"><span>Total Booths</span><strong id="kpiTotalBooths">0</strong></div>
+        <div class="kpi"><span>Live Streams</span><strong id="kpiLive">0</strong></div>
+        <div class="kpi"><span>Avg. SLA Uptime</span><strong id="kpiUptime">0%</strong></div>
+        <div class="kpi"><span>Open Incidents</span><strong id="kpiIncidents">0</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Add Polling Booth Deployment</h2>
+        </div>
+        <form id="boothForm" class="form-grid">
+          <input id="boothId" placeholder="Booth ID (e.g., UP-LKO-015)" required />
+          <input id="boothDistrict" placeholder="District (e.g., Lucknow)" required />
+          <select id="boothKit">
+            <option value="Installed">Kit Installed</option>
+            <option value="Dispatched">Kit Dispatched</option>
+            <option value="Pending">Pending</option>
+          </select>
+          <select id="boothStream">
+            <option value="Live">Live</option>
+            <option value="Offline">Offline</option>
+            <option value="Maintenance">Maintenance</option>
+          </select>
+          <input id="boothUptime" type="number" step="0.1" min="0" max="100" value="99.5" placeholder="Uptime %" required />
+          <input id="boothOperator" placeholder="Operator Name" required />
+          <button type="submit" class="btn btn-primary">+ Add Booth</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Command Centre Booth Status</h2>
+          <div class="actions">
+            <select id="opsFilter">
+              <option value="ALL">All Statuses</option>
+              <option value="Live">Live</option>
+              <option value="Offline">Offline</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+            <button id="exportOps" class="btn btn-outline">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Booth ID</th>
+                <th>District</th>
+                <th>4G/5G Kit</th>
+                <th>Stream</th>
+                <th>SLA Uptime</th>
+                <th>Operator</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="opsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Incident Escalation Log</h2>
+        </div>
+        <ul id="incidentLog" class="log-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built as a lightweight demonstration prototype using illustrative mock data &middot; Runs fully offline in the browser (HTML, CSS, JS).
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
