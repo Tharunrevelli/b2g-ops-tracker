@@ -1,5 +1,7 @@
 # B2G Tender & Election Ops Tracker
 
+**Live Demo:** https://tharunrevelli.github.io/b2g-ops-tracker/
+
 A simple, lightweight browser dashboard built with **HTML, CSS, and Vanilla JavaScript** to model the two core tracks of a B2G Management Trainee role:
 
 1. **B2G Bid Management** (GeM, CPPP, State Portals, L1/QCBS models, margin % calculation, GFR/CVC compliance checklist)
